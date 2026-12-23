@@ -38,7 +38,7 @@ class HomePage extends ConsumerWidget {
           const Flexible(child: Text('Theme Studio', maxLines: 1, overflow: TextOverflow.ellipsis)),
         ]),
         actions: [
-          CountBadge(count: update.hasUpdate ? 1 : 0, child: IconButton(tooltip: 'App update', onPressed: () => go(const UpdateScreen()), icon: Icon(UiIcons.system_update))),
+          IconButton(tooltip: 'App update', onPressed: () => go(const UpdateScreen()), icon: CountBadge(count: update.hasUpdate ? 1 : 0, child: Icon(UiIcons.system_update))),
           const SizedBox(width: 8),
         ],
       ),

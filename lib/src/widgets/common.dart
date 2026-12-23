@@ -270,11 +270,12 @@ class PillTabs<T> extends StatelessWidget {
         },
       );
     }
+    final squared = UiStyle.current.controls == ControlStyle.shadcn;
     // One indicator glides between options (instead of each tab blinking on/off).
     return Container(
       padding: const EdgeInsets.all(4),
       // Expressive connected button group: a pill, with a pill that springs between options.
-      decoration: BoxDecoration(color: t.surfaceAlt, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: t.surfaceAlt, borderRadius: BorderRadius.circular(squared ? AppTokens.rMd : 99)),
       child: Stack(children: [
         Positioned.fill(
           child: AnimatedAlign(
@@ -288,7 +289,7 @@ class PillTabs<T> extends StatelessWidget {
                 duration: const Duration(milliseconds: 300),
                 decoration: BoxDecoration(
                   color: colorOf?.call(selected) ?? t.surface,
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: BorderRadius.circular(squared ? AppTokens.rSm : 99),
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .07), blurRadius: 10, offset: const Offset(0, 3))],
                 ),
               ),
@@ -370,11 +371,17 @@ Future<bool> confirm(
     barrierLabel: title,
     barrierColor: Colors.black.withValues(alpha: .5),
     transitionDuration: const Duration(milliseconds: 420),
-    // Pops in with a springy scale.
-    transitionBuilder: (_, a, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
-      child: ScaleTransition(scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Motion.spring, reverseCurve: Curves.easeIn)), child: child),
-    ),
+    // Pops in with a springy scale. Glass rises instead (see GlassRise).
+    transitionBuilder: (_, a, _, child) {
+      final spring = CurvedAnimation(parent: a, curve: Motion.spring, reverseCurve: Curves.easeIn);
+      return FadeTransition(
+        // Quick with glass: the blur behind only shows once the fade is over.
+        opacity: CurvedAnimation(parent: a, curve: UiStyle.current.usesGlass ? const Interval(0, .3, curve: Curves.easeOut) : Curves.easeOut),
+        child: UiStyle.current.usesGlass
+            ? AnimatedBuilder(animation: spring, builder: (_, child) => GlassRise(spring.value, child: child!), child: child)
+            : ScaleTransition(scale: Tween(begin: .85, end: 1.0).animate(spring), child: child),
+      );
+    },
     pageBuilder: (ctx, _, _) {
       final t = ctx.t;
       final color = destructive ? const Color(0xFFD92D20) : t.accent;

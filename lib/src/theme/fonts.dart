@@ -21,6 +21,7 @@ TextTheme fontTextTheme(FontChoice f, TextTheme base) => switch (f) {
       FontChoice.spaceGrotesk => GoogleFonts.spaceGroteskTextTheme(base),
       FontChoice.lexend => GoogleFonts.lexendTextTheme(base),
       FontChoice.sora => GoogleFonts.soraTextTheme(base),
+      FontChoice.geist => GoogleFonts.geistTextTheme(base),
       FontChoice.cormorant => _cormorantTextTheme(base),
       FontChoice.brand => _brandTextTheme(base),
     };
@@ -96,6 +97,7 @@ TextStyle fontStyle(FontChoice f, TextStyle? base) => switch (f) {
       FontChoice.spaceGrotesk => GoogleFonts.spaceGrotesk(textStyle: base),
       FontChoice.lexend => GoogleFonts.lexend(textStyle: base),
       FontChoice.sora => GoogleFonts.sora(textStyle: base),
+      FontChoice.geist => GoogleFonts.geist(textStyle: base),
       FontChoice.cormorant => GoogleFonts.cormorantGaramond(textStyle: base?.copyWith(fontWeight: FontWeight.w700), fontFeatures: const [FontFeature.liningFigures()]),
       FontChoice.brand => (StudioBrand.current.headingFont ?? StudioBrand.current.bodyFont ?? GoogleFonts.plusJakartaSans)(textStyle: base?.copyWith(fontWeight: FontWeight.w700)),
     };

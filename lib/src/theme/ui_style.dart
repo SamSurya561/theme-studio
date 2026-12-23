@@ -32,6 +32,7 @@ enum FontChoice {
   spaceGrotesk('Space Grotesk', 'Quirky'),
   lexend('Lexend', 'Very easy to read'),
   sora('Sora', 'Techy'),
+  geist('Geist', 'Shadcn & Vercel'),
   cormorant('Cormorant Garamond', 'Classic serif headings'),
 
   /// The fonts given in [StudioBrand].
@@ -46,6 +47,7 @@ enum FontChoice {
 /// Corner roundness: small / medium / large / extra-large radii.
 enum CornerStyle {
   sharp('Sharp', 2, 4, 6, 8),
+  shadcn('Shadcn', 6, 8, 12, 14),
   small('Small', 6, 10, 14, 18),
   medium('Medium', 8, 14, 20, 26),
   large('Large', 10, 16, 28, 36),
@@ -150,6 +152,7 @@ enum ControlStyle {
   ios('iOS', 'Green switches, thin sliders'),
   glass('Liquid Glass', 'Glass thumbs that bend light'),
   minimal('Minimal', 'Thin and quiet'),
+  shadcn('Shadcn', 'Solid switches, squared tabs'),
   bold('Bold', 'Thick outlines, square');
 
   const ControlStyle(this.label, this.note);
@@ -170,7 +173,8 @@ enum ProgressStyle {
 /// The colours behind everything (backgrounds, text, money colours).
 enum ColorPalette {
   standard('Standard', 'Neutral greys and whites'),
-  brand('Brand', 'Our brand colours');
+  brand('Brand', 'Our brand colours'),
+  shadcn('Zinc', 'Shadcn black, white and zinc greys');
 
   const ColorPalette(this.label, this.note);
   final String label;
@@ -410,10 +414,39 @@ class ThemePreset {
   /// The app's own theme first, then the shared ones.
   static List<ThemePreset> get all {
     final b = StudioBrand.current;
+    // A brand can use a shared theme as its own: that one then comes first.
+    final own = shared.where((p) => p.id == b.style.preset).firstOrNull;
+    if (own != null) return [own, ...shared.where((p) => p != own)];
     return [ThemePreset('brand', b.name, b.themeNote, b.style, [b.light.bg, b.light.surface, b.colors[b.accent] ?? b.colors.values.first]), ...shared];
   }
 
+  /// Black and white with hairline borders, like shadcn/ui on the web.
+  static const shadcn = UiStyle(
+    preset: 'shadcn',
+    icons: IconStyle.outlined,
+    font: FontChoice.geist,
+    corners: CornerStyle.shadcn,
+    badge: BadgeShape.rounded,
+    motion: MotionStyle.snappy,
+    card: CardStyle.filled,
+    hero: HeroStyle.solid,
+    nav: NavStyle.flat,
+    input: InputStyle.outlined,
+    controls: ControlStyle.shadcn,
+    progress: ProgressStyle.thick,
+    ambient: false,
+    decorations: false,
+    palette: ColorPalette.shadcn,
+  );
+
   static const shared = <ThemePreset>[
+    ThemePreset(
+      'shadcn',
+      'Shadcn',
+      'Like shadcn/ui: black, white and zinc, hairline borders, Geist type',
+      shadcn,
+      [Colors.white, Colors.white, Color(0xFF18181B)],
+    ),
     ThemePreset(
       'expressive',
       'Expressive',

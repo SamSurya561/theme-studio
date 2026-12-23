@@ -118,6 +118,54 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// White, unless it would be hard to read on [c] (contrast under 3, like on gold).
   static Color onColor(Color c) => c.computeLuminance() <= .30 ? Colors.white : const Color(0xFF111111);
 
+  /// The colours of [palette] for Light or Dark mode.
+  static AppTokens of(ColorPalette palette, Brightness b, Color accent, {bool amoled = false}) => switch ((palette, b)) {
+        (ColorPalette.shadcn, Brightness.light) => _zincLight(accent),
+        (ColorPalette.shadcn, Brightness.dark) => _zincDark(accent, amoled),
+        (_, Brightness.light) => light(accent, brand: palette == ColorPalette.brand),
+        (_, Brightness.dark) => dark(accent, amoled: amoled, brand: palette == ColorPalette.brand),
+      };
+
+  // shadcn/ui's zinc theme.
+  static AppTokens _zincLight(Color accent) {
+    final mono = isMono(accent);
+    return AppTokens(
+      accent: mono ? const Color(0xFF18181B) : accent,
+      accentDeep: mono ? const Color(0xFF3F3F46) : _darken(accent, .10),
+      onAccent: mono ? const Color(0xFFFAFAFA) : onColor(accent),
+      bg: Colors.white,
+      surface: Colors.white,
+      surfaceAlt: const Color(0xFFF4F4F5),
+      ink: const Color(0xFF09090B),
+      muted: const Color(0xFF71717A),
+      line: const Color(0xFFE4E4E7),
+      credit: const Color(0xFF15803D),
+      debit: const Color(0xFFDC2626),
+      transfer: const Color(0xFF2563EB),
+      warning: const Color(0xFFB45309),
+    );
+  }
+
+  static AppTokens _zincDark(Color accent, bool amoled) {
+    final mono = isMono(accent);
+    final a = mono ? const Color(0xFFFAFAFA) : _night(accent);
+    return AppTokens(
+      accent: a,
+      accentDeep: mono ? const Color(0xFFD4D4D8) : _darken(accent, .10),
+      onAccent: mono ? const Color(0xFF18181B) : onColor(a),
+      bg: amoled ? Colors.black : const Color(0xFF09090B),
+      surface: amoled ? const Color(0xFF09090B) : const Color(0xFF111113),
+      surfaceAlt: amoled ? const Color(0xFF18181B) : const Color(0xFF27272A),
+      ink: const Color(0xFFFAFAFA),
+      muted: const Color(0xFFA1A1AA),
+      line: const Color(0xFF27272A),
+      credit: const Color(0xFF4ADE80),
+      debit: const Color(0xFFF87171),
+      transfer: const Color(0xFF60A5FA),
+      warning: const Color(0xFFFBBF24),
+    );
+  }
+
   static AppTokens light(Color accent, {bool brand = false}) => brand
       ? AppTokens(
           accent: isMono(accent) ? black : accent,

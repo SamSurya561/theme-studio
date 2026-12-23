@@ -59,7 +59,7 @@ That is all. Only `appName` and `colors` are required.
 | `accent`, `darkAccent` | Default colour in Light and in Dark mode |
 | `light`, `dark` (`BrandPalette`) | Page, card, text and line colours |
 | `headingFont`, `bodyFont`, `fontName` | Google Fonts. Put the font files in the app's assets to have them without internet |
-| `style` (`UiStyle`) | The default look: corners, cards, bar, motion… |
+| `style` (`UiStyle`) | The default look: corners, cards, bar, motion… Or a shared theme: `ThemePreset.shadcn` |
 | `bands` | Gradients of the large top cards |
 | `logo`, `logoFull`, `logoWays` | The logo, and the icons to pick from |
 

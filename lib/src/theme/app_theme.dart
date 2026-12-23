@@ -11,8 +11,7 @@ import 'ui_icons.dart';
 
 class AppTheme {
   static ThemeData build(Brightness brightness, Color accent, {bool amoled = false, UiStyle style = const UiStyle()}) {
-    final brand = style.palette == ColorPalette.brand;
-    var t = brightness == Brightness.light ? AppTokens.light(accent, brand: brand) : AppTokens.dark(accent, amoled: amoled, brand: brand);
+    var t = AppTokens.of(style.palette, brightness, accent, amoled: amoled);
     // Neo Brutal: ink-coloured outlines everywhere.
     if (style.card == CardStyle.brutal) t = t.withLine(t.ink);
     // Liquid Glass: all surfaces are glass.
@@ -22,7 +21,7 @@ class AppTheme {
     double r(double v) => v * k;
     final glassBg = style.usesGlass && style.ambient;
     final expressiveButtons = style.motion == MotionStyle.bouncy && style.badge == BadgeShape.expressive;
-    final squareButtons = style.corners == CornerStyle.sharp || style.corners == CornerStyle.small;
+    final squareButtons = style.corners == CornerStyle.sharp || style.corners == CornerStyle.shadcn || style.corners == CornerStyle.small;
     final brutal = style.card == CardStyle.brutal;
     final dark = brightness == Brightness.dark;
     // Pop-ups (sheets, dialogs, menus) are frosted in glass themes.
@@ -438,6 +437,13 @@ class AppTheme {
           trackOutlineColor: on(Colors.transparent, t.line),
           trackOutlineWidth: WidgetStateProperty.all(1.2),
         ),
+      // Solid track, a knob in the page colour.
+      ControlStyle.shadcn => SwitchThemeData(
+          thumbColor: on(t.onAccent, t.bg.computeLuminance() < .3 ? t.ink : t.bg),
+          trackColor: on(t.accent, t.bg.computeLuminance() < .3 ? t.surfaceAlt : t.line),
+          trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+          thumbIcon: WidgetStateProperty.all(const Icon(null)),
+        ),
       ControlStyle.bold => SwitchThemeData(
           thumbColor: on(t.ink, t.ink),
           trackColor: on(t.accent, t.surface),
@@ -465,6 +471,14 @@ class AppTheme {
             inactiveTrackColor: t.line,
             thumbColor: t.ink,
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7, elevation: 0),
+          ),
+        ControlStyle.shadcn => SliderThemeData(
+            trackHeight: 6,
+            activeTrackColor: t.accent,
+            inactiveTrackColor: t.surfaceAlt,
+            thumbColor: t.accent,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9, elevation: 0),
+            overlayColor: t.accent.withValues(alpha: .1),
           ),
         ControlStyle.bold => SliderThemeData(
             trackHeight: 10,
@@ -500,6 +514,12 @@ class AppTheme {
           backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
           foregroundColor: on(t.ink, t.muted),
           side: on(BorderSide(color: t.ink, width: 1.4), BorderSide(color: t.line)),
+        ),
+      ControlStyle.shadcn => ButtonStyle(
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(style.corners.md))),
+          backgroundColor: on(t.surfaceAlt, t.surface),
+          foregroundColor: on(t.ink, t.muted),
+          side: WidgetStatePropertyAll(BorderSide(color: t.line)),
         ),
       ControlStyle.bold => ButtonStyle(
           shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),

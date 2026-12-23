@@ -262,6 +262,7 @@ class _AppNavBarState extends State<AppNavBar> with SingleTickerProviderStateMix
       unselectedIconColor: t.ink.withValues(alpha: .75),
       unselectedLabelColor: t.ink.withValues(alpha: .75),
       labelFontSize: 10.5,
+      indicatorColor: t.ink.withValues(alpha: .12),
       extraButton: add.isEmpty
           ? null
           : GlassTabBarExtraButton(

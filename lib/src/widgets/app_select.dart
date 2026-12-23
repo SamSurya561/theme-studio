@@ -62,7 +62,7 @@ class AppSelect<T> extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context) async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus(); // So the keyboard does not come back afterwards.
     final picked = await showAppSelectSheet<T>(
       context,
       title: label,

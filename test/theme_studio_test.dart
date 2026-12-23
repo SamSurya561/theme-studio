@@ -82,4 +82,19 @@ void main() {
       }
     }
   });
+
+  test('Shadcn: zinc colours, survives a restart, and can be the app default', () async {
+    final c = await open();
+    final p = ThemePreset.byId('shadcn')!;
+    c.read(uiStyleProvider.notifier).applyPreset(p);
+    final again = ProviderContainer(overrides: [prefsProvider.overrideWithValue(c.read(prefsProvider))]);
+    addTearDown(again.dispose);
+    expect(again.read(uiStyleProvider), p.style);
+    expect(AppTokens.of(ColorPalette.shadcn, Brightness.light, AppTokens.black).accent, const Color(0xFF18181B));
+    expect(AppTokens.of(ColorPalette.shadcn, Brightness.dark, AppTokens.black).bg, const Color(0xFF09090B));
+
+    StudioBrand.current = const StudioBrand(appName: 'Zed', colors: {'Zinc': AppTokens.black}, style: ThemePreset.shadcn);
+    expect(ThemePreset.all.first.id, 'shadcn');
+    expect(ThemePreset.all.where((p) => p.id == 'shadcn' || p.id == 'brand'), hasLength(1));
+  });
 }

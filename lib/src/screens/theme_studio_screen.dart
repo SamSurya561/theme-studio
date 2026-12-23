@@ -990,6 +990,7 @@ class _ControlSwatch extends StatelessWidget {
       ControlStyle.ios => (const Color(0xFF34C759), Colors.white, null, 99.0, 44.0, 26.0),
       ControlStyle.glass => (const Color(0xFF34C759), Colors.white.withValues(alpha: .85), Colors.white, 99.0, 48.0, 24.0),
       ControlStyle.minimal => (t.accent.withValues(alpha: .25), t.accent, null, 99.0, 40.0, 18.0),
+      ControlStyle.shadcn => (t.accent, t.onAccent, null, 99.0, 40.0, 22.0),
       ControlStyle.bold => (t.accent, t.ink, t.ink, 3.0, 46.0, 24.0),
     };
     return Container(
@@ -1340,7 +1341,8 @@ class _FavThemeCard extends StatelessWidget {
     final s = fav.style;
     final own = s.palette == ColorPalette.brand;
     final glass = s.card == CardStyle.glass;
-    final bg = own ? StudioBrand.current.light.bg : (glass ? const Color(0xFFDCE7F7) : const Color(0xFFF7F5F2));
+    final zinc = s.palette == ColorPalette.shadcn;
+    final bg = zinc ? Colors.white : own ? StudioBrand.current.light.bg : (glass ? const Color(0xFFDCE7F7) : const Color(0xFFF7F5F2));
     final surf = own ? StudioBrand.current.light.surface : (glass ? const Color(0x99FFFFFF) : Colors.white);
     final preset = ThemePreset(fav.id, fav.name, '', s, [bg, surf, fav.accentColor]);
 

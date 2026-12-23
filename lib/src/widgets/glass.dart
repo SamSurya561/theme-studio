@@ -19,6 +19,8 @@ GlassThemeSettings _themeSettings({required bool dark}) {
     thickness: 8 + s.depth * 40,
     blur: .2 + s.blur * 9,
     frost: s.frost * 16,
+    // Words passing under the bar melt away instead of mixing with its own.
+    frostOpacity: .5 + s.frost * .45,
     glassColor: dark
         ? Colors.white.withValues(alpha: .03 + s.tint * .28)
         : const Color(0xFFF8F8F8).withValues(alpha: .15 + s.tint * .7),
@@ -53,8 +55,10 @@ LiquidGlassSettings glassSettings(AppTokens t, {bool strong = false, bool readab
   double floor(double v, double min) => readable ? math.max(v, min) : v;
   return base.copyWith(
     thickness: (strong ? 12 : 4) + s.depth * (strong ? 40 : 16),
-    blur: floor(.2 + s.blur * (strong ? 9 : 12), 7 + s.blur * 6),
-    frost: floor(s.frost * 16, 6 + s.frost * 6),
+    blur: floor(.2 + s.blur * (strong ? 9 : 12), 16 + s.blur * 12),
+    frost: floor(s.frost * 16, 8 + s.frost * 8),
+    // Even frost on pop-ups, so nothing bright behind them shows as a blot.
+    frostOpacity: readable ? 1 : (strong ? .5 + s.frost * .45 : null),
     glassColor: dark
         ? Colors.white.withValues(alpha: floor(.03 + s.tint * .28, .08 + s.tint * .2))
         : const Color(0xFFF8F8F8).withValues(alpha: floor(.15 + s.tint * .7, .55 + s.tint * .3)),
@@ -93,6 +97,9 @@ class GlassSurface extends StatelessWidget {
       padding: padding,
       // Keep what's inside (tints, ink) within the glass shape.
       clipBehavior: Clip.antiAlias,
+      // Room for the springy pop of menus, sheets and dialogs, which grow a
+      // little past their size; without it the glass is cut at the top.
+      clipExpansion: strong ? const EdgeInsets.all(32) : EdgeInsets.zero,
       child: Material(type: MaterialType.transparency, child: child),
     );
     if (!shadow) return glass;

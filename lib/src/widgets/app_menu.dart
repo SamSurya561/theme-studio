@@ -86,7 +86,9 @@ class _GlassMenuRoute<T> extends PopupRoute<T> {
     final right = anchor.center.dx > size.width / 2;
     final left = (right ? anchor.right - width : anchor.left).clamp(12.0, size.width - width - 12);
     final below = anchor.bottom + 8 + height < size.height - 40;
-    final target = Rect.fromLTWH(left, below ? anchor.bottom + 8 : anchor.top - 8 - height, width, height);
+    // Never under the status bar, even when it is taller than the room above.
+    final safeTop = MediaQuery.viewPaddingOf(context).top + 8;
+    final target = Rect.fromLTWH(left, below ? anchor.bottom + 8 : math.max(safeTop, anchor.top - 8 - height), width, height);
     final dark = t.bg.computeLuminance() < .3;
 
     final menu = Material(

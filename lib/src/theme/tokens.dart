@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../studio_brand.dart';
+import 'palettes.dart';
 import 'ui_style.dart';
 
 /// Every colour, radius and spacing value in the app comes from here.
@@ -118,13 +119,46 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// White, unless it would be hard to read on [c] (contrast under 3, like on gold).
   static Color onColor(Color c) => c.computeLuminance() <= .30 ? Colors.white : const Color(0xFF111111);
 
+  /// The colours of a whole [style] for Light or Dark mode.
+  static AppTokens forStyle(UiStyle style, Brightness b, Color accent, {bool amoled = false}) {
+    var t = of(style.palette, b, accent, amoled: amoled);
+    if (style.wash > 0) {
+      Color mix(Color c, double most) => Color.alphaBlend(t.accent.withValues(alpha: most * style.wash), c);
+      t = t._with(bg: amoled && b == Brightness.dark ? t.bg : mix(t.bg, .12), surface: mix(t.surface, .08), surfaceAlt: mix(t.surfaceAlt, .16), line: mix(t.line, .25), muted: Color.lerp(t.muted, t.ink, .25 * style.wash));
+    }
+    if (style.highContrast) t = t._with(muted: Color.lerp(t.muted, t.ink, .55), line: Color.lerp(t.line, t.ink, .35));
+    return t;
+  }
+
   /// The colours of [palette] for Light or Dark mode.
-  static AppTokens of(ColorPalette palette, Brightness b, Color accent, {bool amoled = false}) => switch ((palette, b)) {
+  static AppTokens of(ColorPalette palette, Brightness b, Color accent, {bool amoled = false}) => sharedPalettes.containsKey(palette)
+      ? _shared(b == Brightness.light ? sharedPalettes[palette]!.light : sharedPalettes[palette]!.dark, b, accent, amoled)
+      : switch ((palette, b)) {
         (ColorPalette.shadcn, Brightness.light) => _zincLight(accent),
         (ColorPalette.shadcn, Brightness.dark) => _zincDark(accent, amoled),
         (_, Brightness.light) => light(accent, brand: palette == ColorPalette.brand),
         (_, Brightness.dark) => dark(accent, amoled: amoled, brand: palette == ColorPalette.brand),
       };
+
+  static AppTokens _shared(BrandPalette p, Brightness b, Color accent, bool amoled) {
+    final night = b == Brightness.dark, mono = isMono(accent);
+    final a = mono ? (night ? white : black) : (night ? _night(accent) : accent);
+    return AppTokens(
+      accent: a,
+      accentDeep: mono ? (night ? const Color(0xFFA1A1AA) : const Color(0xFF3A3A3C)) : _darken(accent, onColor(a) == Colors.white ? .16 : .08),
+      onAccent: mono ? (night ? black : Colors.white) : onColor(a),
+      bg: night && amoled ? Colors.black : p.bg,
+      surface: night && amoled ? Color.lerp(p.surface, Colors.black, .55)! : p.surface,
+      surfaceAlt: night && amoled ? Color.lerp(p.surfaceAlt, Colors.black, .4)! : p.surfaceAlt,
+      ink: p.ink,
+      muted: p.muted,
+      line: p.line,
+      credit: p.good,
+      debit: p.bad,
+      transfer: p.info,
+      warning: p.warning,
+    );
+  }
 
   // shadcn/ui's zinc theme.
   static AppTokens _zincLight(Color accent) {
@@ -267,16 +301,18 @@ class AppTokens extends ThemeExtension<AppTokens> {
   }
 
   /// The same palette with a different outline colour.
-  AppTokens withLine(Color c) => AppTokens(
+  AppTokens withLine(Color c) => _with(line: c);
+
+  AppTokens _with({Color? bg, Color? surface, Color? surfaceAlt, Color? muted, Color? line}) => AppTokens(
         accent: accent,
         accentDeep: accentDeep,
         onAccent: onAccent,
-        bg: bg,
-        surface: surface,
-        surfaceAlt: surfaceAlt,
+        bg: bg ?? this.bg,
+        surface: surface ?? this.surface,
+        surfaceAlt: surfaceAlt ?? this.surfaceAlt,
         ink: ink,
-        muted: muted,
-        line: c,
+        muted: muted ?? this.muted,
+        line: line ?? this.line,
         credit: credit,
         debit: debit,
         transfer: transfer,

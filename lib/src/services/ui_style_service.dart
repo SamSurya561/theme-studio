@@ -32,8 +32,12 @@ class UiStyleCtrl extends Notifier<UiStyle> {
     state = s;
   }
 
-  /// Apply a whole theme preset (keeps nothing from before).
-  void applyPreset(ThemePreset p) => set(p.style);
+  /// Apply a whole theme preset (keeps nothing from before). With [color], the
+  /// theme's own colour too; otherwise only its shapes, fonts and so on.
+  void applyPreset(ThemePreset p, {bool color = true}) {
+    set(p.style);
+    if (color) ref.read(settingsProvider.notifier).setThemeAccent(p.accent);
+  }
 
   /// Back to the preset this style came from (or the brand's).
   void resetToPreset() => set((ThemePreset.byId(state.preset) ?? ThemePreset.all.first).style);

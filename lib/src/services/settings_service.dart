@@ -125,6 +125,36 @@ class SettingsController extends Notifier<AppSettings> {
     }
   }
 
+  /// A theme brings its own [color], or none. The person's own colour is kept
+  /// aside, and comes back with the next theme that has none.
+  void setThemeAccent(String? color) {
+    final fromTheme = _p.getString('accentTheme') == state.accentName;
+    void put(String light, String? dark) {
+      _p.setString('accent', light);
+      dark == null ? _p.remove('accentDark') : _p.setString('accentDark', dark);
+      state = state.copyWith(accentName: light, darkAccentName: dark);
+    }
+
+    if (color != null) {
+      if (!fromTheme) _p.setStringList('accentMine', [state.accentName, ?state.darkAccentName]);
+      _p.setString('accentTheme', color);
+      put(color, null);
+    } else if (fromTheme) {
+      final mine = _p.getStringList('accentMine') ?? [StudioBrand.current.accent, ?StudioBrand.current.darkAccent];
+      _p.remove('accentTheme');
+      put(mine.first, mine.length > 1 ? mine[1] : null);
+    }
+  }
+
+  /// Both colours at once ([dark] null: the same in Light and Dark mode).
+  void setAccents(String light, String? dark) {
+    setSplitAccent(false);
+    setAccent(light);
+    if (dark == null) return;
+    setSplitAccent(true);
+    setAccent(dark, dark: true);
+  }
+
   /// Different colours for Light and Dark mode, or one for both.
   void setSplitAccent(bool on) {
     if (on) {

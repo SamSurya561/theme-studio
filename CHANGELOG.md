@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0
+
+- The **Theme Studio app**: try every theme and element on your phone, see what each version brings, and get new versions inside the app.
+- Theme Studio is redesigned: nine clear pages, a live sample that stays in view, undo and redo.
+- **13 new themes**: Nord, Rosé, Forest, Lavender, Midnight, Terminal, Paper, Editorial, Sunset, Retro, Blueprint, Bubble and Graphite. Themes now bring their own colour, and yours comes back when you leave them.
+- **Backgrounds** for every screen: glow, gradient, dots, grid, stripes, waves and rings.
+- New choices: 12 more fonts, a separate font for text, letter spacing, button shapes, two more bottom bars, more cards, badges, motions, sliders for outline, shadow and colour wash, and high contrast.
+- **Theme codes**: copy your look as a short code and use it on another phone or in another app.
+- **New elements**: `AppButton`, `AppTag`, `CountBadge`, `AppAlert`, `StatCard`, `Sparkline`, `ProgressRing`, `NumberStepper`, `RatingBar`, `StepsBar`, `TimelineTile`, `AppAccordion`, `SearchBox`, `Skeleton`, `AvatarGroup`, `PageDots`, `ChoiceCard` and `FloatingToolbar`.
+- Apps made for 1.x work without changes, and saved looks stay as they were.
+- Theme Studio is now open source, under the MIT licence.
+
 ## 1.1.0
 
 - New **Shadcn** theme: black, white and zinc greys, hairline borders, Geist font, squared tabs and solid switches, for Light, Dark and AMOLED.
@@ -17,4 +29,4 @@
 
 ## 1.0.0
 
-First version. Theme Studio, Appearance, app icons, themed widgets and navigation bars, taken from the ARK Caterers apps and made to work with any brand.
+First version. Theme Studio, Appearance, app icons, themed widgets and navigation bars, made to work with any brand.

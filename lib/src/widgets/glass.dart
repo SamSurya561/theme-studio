@@ -119,8 +119,14 @@ class GlassSurface extends StatelessWidget {
 /// refract: big blurred blobs of the accent and its neighbours. With the
 /// Beta "Living background" they slowly drift and breathe.
 class AmbientBackground extends StatefulWidget {
-  const AmbientBackground({super.key, required this.child});
+  const AmbientBackground({super.key, required this.child, this.style, this.still = false});
   final Widget child;
+
+  /// The glow does not drift (for small previews).
+  final bool still;
+
+  /// For previews; otherwise the theme's (Plain draws the glow, for glass).
+  final BackdropStyle? style;
 
   /// Set from the business's Beta features.
   static bool living = false;
@@ -133,7 +139,7 @@ class _AmbientBackgroundState extends State<AmbientBackground> with SingleTicker
   AnimationController? _c;
 
   void _sync() {
-    final want = AmbientBackground.living && !UiStyle.current.noMotion;
+    final want = AmbientBackground.living && !widget.still && !UiStyle.current.noMotion;
     if (want && _c == null) {
       _c = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
     } else if (!want && _c != null) {
@@ -153,6 +159,13 @@ class _AmbientBackgroundState extends State<AmbientBackground> with SingleTicker
     _sync();
     final t = context.t;
     final dark = t.bg.computeLuminance() < .3;
+    final look = widget.style ?? UiStyle.current.backdrop;
+    if (look != BackdropStyle.plain && look != BackdropStyle.glow) {
+      return DecoratedBox(
+        decoration: BoxDecoration(color: t.bg),
+        child: CustomPaint(painter: _Pattern(look, t.accent, t.ink, dark: dark), child: widget.child),
+      );
+    }
     Widget paint(double phase) => CustomPaint(painter: _Blobs(t.accent, dark: dark, phase: phase), child: widget.child);
     return DecoratedBox(
       decoration: BoxDecoration(color: t.bg),
@@ -199,9 +212,81 @@ class _Blobs extends CustomPainter {
   bool shouldRepaint(_Blobs old) => old.accent != accent || old.dark != dark || old.phase != phase;
 }
 
+/// The drawn backdrops: paper, lines and fades, always quiet enough to read on.
+class _Pattern extends CustomPainter {
+  const _Pattern(this.style, this.accent, this.ink, {required this.dark});
+  final BackdropStyle style;
+  final Color accent, ink;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    final pen = Paint()
+      ..color = ink.withValues(alpha: dark ? .075 : .06)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    switch (style) {
+      case BackdropStyle.gradient:
+        canvas.drawRect(
+          Offset.zero & size,
+          Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(w * .3, h * .7), [accent.withValues(alpha: dark ? .30 : .22), accent.withValues(alpha: 0)]),
+        );
+      case BackdropStyle.dots:
+        final dots = [for (var y = 10.0; y < h; y += 20) for (var x = 10.0; x < w; x += 20) Offset(x, y)];
+        canvas.drawPoints(
+          ui.PointMode.points,
+          dots,
+          Paint()
+            ..color = ink.withValues(alpha: dark ? .16 : .13)
+            ..strokeWidth = 2.2
+            ..strokeCap = StrokeCap.round,
+        );
+      case BackdropStyle.grid:
+        for (var x = 0.0; x < w; x += 24) {
+          canvas.drawLine(Offset(x, 0), Offset(x, h), pen);
+        }
+        for (var y = 0.0; y < h; y += 24) {
+          canvas.drawLine(Offset(0, y), Offset(w, y), pen);
+        }
+      case BackdropStyle.stripes:
+        for (var x = -h; x < w; x += 16) {
+          canvas.drawLine(Offset(x, h), Offset(x + h, 0), pen);
+        }
+      case BackdropStyle.waves:
+        pen
+          ..color = accent.withValues(alpha: dark ? .16 : .11)
+          ..strokeWidth = 1.4;
+        for (var y = 20.0; y < h + 20; y += 34) {
+          final path = Path()..moveTo(0, y);
+          for (var x = 0.0; x < w; x += 80) {
+            path
+              ..quadraticBezierTo(x + 20, y - 12, x + 40, y)
+              ..quadraticBezierTo(x + 60, y + 12, x + 80, y);
+          }
+          canvas.drawPath(path, pen);
+        }
+      case BackdropStyle.rings:
+        pen
+          ..color = accent.withValues(alpha: dark ? .16 : .11)
+          ..strokeWidth = 1.4;
+        for (var r = 40.0; r < h; r += 46) {
+          canvas.drawCircle(Offset(w, 0), r, pen);
+        }
+      case BackdropStyle.plain || BackdropStyle.glow:
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Pattern o) => o.style != style || o.accent != accent || o.ink != ink || o.dark != dark;
+}
+
 /// Puts [child] on the colour glow when the theme uses glass (for screens
 /// opened with custom routes, which skip the theme's page transitions).
-Widget withAmbient(Widget child) => UiStyle.current.usesGlass && UiStyle.current.ambient ? AmbientBackground(child: child) : child;
+Widget withAmbient(Widget child) => UiStyle.current.hasBackdrop ? AmbientBackground(child: child) : child;
 
 // ───────────────────────── Page transitions ─────────────────────────
 

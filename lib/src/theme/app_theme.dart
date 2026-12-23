@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +13,7 @@ import 'ui_icons.dart';
 
 class AppTheme {
   static ThemeData build(Brightness brightness, Color accent, {bool amoled = false, UiStyle style = const UiStyle()}) {
-    var t = AppTokens.of(style.palette, brightness, accent, amoled: amoled);
+    var t = AppTokens.forStyle(style, brightness, accent, amoled: amoled);
     // Neo Brutal: ink-coloured outlines everywhere.
     if (style.card == CardStyle.brutal) t = t.withLine(t.ink);
     // Liquid Glass: all surfaces are glass.
@@ -19,9 +21,9 @@ class AppTheme {
     // Corners scale with the chosen corner style (28 = Expressive "large").
     final k = style.corners.lg / 28;
     double r(double v) => v * k;
-    final glassBg = style.usesGlass && style.ambient;
+    final glassBg = style.hasBackdrop;
     final expressiveButtons = style.motion == MotionStyle.bouncy && style.badge == BadgeShape.expressive;
-    final squareButtons = style.corners == CornerStyle.sharp || style.corners == CornerStyle.shadcn || style.corners == CornerStyle.small;
+    final squareButtons = style.corners == CornerStyle.none || style.corners == CornerStyle.sharp || style.corners == CornerStyle.shadcn || style.corners == CornerStyle.small;
     final brutal = style.card == CardStyle.brutal;
     final dark = brightness == Brightness.dark;
     // Pop-ups (sheets, dialogs, menus) are frosted in glass themes.
@@ -41,7 +43,7 @@ class AppTheme {
     );
 
     final base = brightness == Brightness.light ? ThemeData.light() : ThemeData.dark();
-    final textTheme = fontTextTheme(style.font, base.textTheme).apply(
+    final textTheme = styleTextTheme(style, base.textTheme).apply(
       bodyColor: t.ink,
       displayColor: t.ink,
     );
@@ -58,6 +60,26 @@ class AppTheme {
           return s.contains(WidgetState.pressed) ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(pressed)) : const StadiumBorder();
         });
 
+    // The main buttons can have a look of their own.
+    final OutlinedBorder? own = brutal
+        ? null
+        : switch (style.button) {
+            ButtonLook.pill => const StadiumBorder(),
+            ButtonLook.rounded => RoundedRectangleBorder(borderRadius: BorderRadius.circular(math.max(8, style.corners.md))),
+            ButtonLook.square => const RoundedRectangleBorder(),
+            _ => null,
+          };
+    WidgetStateProperty<OutlinedBorder> buttonShape() => own == null ? morph() : WidgetStatePropertyAll(own);
+    final soft = readableOn(t.accent, t.bg);
+    final (Color fill, Color words, BorderSide? edge) = switch (style.button) {
+      ButtonLook.tonal => (Color.alphaBlend(t.accent.withValues(alpha: .16), t.surface.withValues(alpha: 1)), soft, null),
+      ButtonLook.outline => (Colors.transparent, soft, BorderSide(color: soft, width: 1.6)),
+      _ => (t.accent, t.onAccent, null),
+    };
+    // Letter spacing for everything, on top of each style's own.
+    double sp(double v) => v + style.tracking * (style.tracking < 0 ? .5 : 1);
+    TextStyle? air(TextStyle? x) => style.tracking == 0 ? x : x?.copyWith(letterSpacing: sp(x.letterSpacing ?? 0));
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -66,21 +88,25 @@ class AppTheme {
       visualDensity: style.compact ? VisualDensity.compact : VisualDensity.standard,
       canvasColor: t.bg,
       textTheme: textTheme.copyWith(
-        displaySmall: textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1),
-        headlineMedium: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.6),
-        headlineSmall: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -.4),
+        displaySmall: textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: sp(-1)),
+        headlineMedium: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: sp(-.6)),
+        headlineSmall: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: sp(-.4)),
         // Expressive "emphasized" type: heavier, tighter headings.
-        displayMedium: textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.2),
-        headlineLarge: textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.8),
-        titleLarge: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.3),
-        titleMedium: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        titleSmall: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-        labelLarge: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-        bodySmall: textTheme.bodySmall?.copyWith(color: t.muted),
+        displayMedium: textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: sp(-1.2)),
+        headlineLarge: textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: sp(-.8)),
+        titleLarge: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: sp(-.3)),
+        titleMedium: air(textTheme.titleMedium)?.copyWith(fontWeight: FontWeight.w700),
+        titleSmall: air(textTheme.titleSmall)?.copyWith(fontWeight: FontWeight.w600),
+        labelLarge: air(textTheme.labelLarge)?.copyWith(fontWeight: FontWeight.w700),
+        labelMedium: air(textTheme.labelMedium),
+        labelSmall: air(textTheme.labelSmall),
+        bodyLarge: air(textTheme.bodyLarge),
+        bodyMedium: air(textTheme.bodyMedium),
+        bodySmall: air(textTheme.bodySmall)?.copyWith(color: t.muted),
       ),
       extensions: [t],
       splashFactory: switch (style.motion) {
-        MotionStyle.bouncy => InkSparkle.splashFactory,
+        MotionStyle.bouncy || MotionStyle.elastic => InkSparkle.splashFactory,
         MotionStyle.ios || MotionStyle.off => NoSplash.splashFactory,
         _ => InkRipple.splashFactory,
       },
@@ -103,18 +129,21 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTokens.rLg),
-          side: BorderSide(color: t.line, width: brutal ? 2 : 1),
+          side: brutal ? BorderSide(color: t.line, width: 2) : outlineSide(style, t.line),
         ),
       ),
       dividerTheme: DividerThemeData(color: t.line, thickness: 1, space: 1),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: t.accent,
-          foregroundColor: t.onAccent,
+          backgroundColor: fill,
+          foregroundColor: words,
+          side: edge,
+          elevation: style.button == ButtonLook.raised ? 8 : null,
+          shadowColor: style.button == ButtonLook.raised ? t.accent.withValues(alpha: .7) : null,
           minimumSize: const Size.fromHeight(54),
           textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           animationDuration: const Duration(milliseconds: 220),
-        ).copyWith(shape: morph()),
+        ).copyWith(shape: buttonShape()),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -123,7 +152,7 @@ class AppTheme {
           side: BorderSide(color: t.line, width: 1.2),
           textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           animationDuration: const Duration(milliseconds: 220),
-        ).copyWith(shape: morph()),
+        ).copyWith(shape: buttonShape()),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: t.accent, textStyle: textTheme.labelLarge).copyWith(shape: morph(10)),
@@ -206,8 +235,16 @@ class AppTheme {
             // ignore: deprecated_member_use
             year2023: true,
           ),
+        ProgressStyle.chunky => ProgressIndicatorThemeData(
+            color: t.accent,
+            linearTrackColor: t.accent.withValues(alpha: .16),
+            linearMinHeight: 16,
+            borderRadius: BorderRadius.circular(style.corners.sm),
+            // ignore: deprecated_member_use
+            year2023: true,
+          ),
         // ignore: deprecated_member_use
-        ProgressStyle.square => ProgressIndicatorThemeData(color: t.accent, linearTrackColor: t.line, linearMinHeight: 8, borderRadius: BorderRadius.zero, year2023: true),
+        ProgressStyle.square => ProgressIndicatorThemeData(color: t.accent, linearTrackColor: t.accent.withValues(alpha: .18), linearMinHeight: 8, borderRadius: BorderRadius.zero, year2023: true),
       },
       sliderTheme: _sliders(style, t),
       // ── Pop-ups follow the app's colours, corners and accent ──
@@ -327,8 +364,8 @@ class AppTheme {
       pageTransitionsTheme: PageTransitionsTheme(builders: {
         TargetPlatform.android: AmbientPageTransitions(
           switch (style.motion) {
-            MotionStyle.bouncy => const PredictiveBackPageTransitionsBuilder(),
-            MotionStyle.smooth => const FadeForwardsPageTransitionsBuilder(),
+            MotionStyle.bouncy || MotionStyle.elastic => const PredictiveBackPageTransitionsBuilder(),
+            MotionStyle.smooth || MotionStyle.gentle => const FadeForwardsPageTransitionsBuilder(),
             MotionStyle.ios => const CupertinoPageTransitionsBuilder(),
             MotionStyle.snappy => const ZoomPageTransitionsBuilder(),
             MotionStyle.minimal => const FadeUpwardsPageTransitionsBuilder(),
@@ -344,6 +381,9 @@ class AppTheme {
     final dark = t.bg.computeLuminance() < .3;
     return dark ? const Color(0xFF1C1C1E).withValues(alpha: .86) : const Color(0xFFF7F7FA).withValues(alpha: .9);
   }
+
+  /// The line round cards and boxes, as thick as the theme says.
+  static BorderSide outlineSide(UiStyle style, Color color, [double base = 1]) => style.outline == 0 ? BorderSide.none : BorderSide(color: color, width: base * style.outline);
 
   /// Text boxes in the chosen input style.
   static InputDecorationTheme _inputs(UiStyle style, AppTokens t) {
@@ -379,7 +419,7 @@ class AppTheme {
       InputStyle.filled => box(fill: t.surfaceAlt, border: ob(rm), focused: ob(rm, BorderSide(color: t.accent, width: 1.6))),
       InputStyle.outlined => box(
           fill: t.surface,
-          border: ob(rm, BorderSide(color: t.line, width: 1.2)),
+          border: ob(rm, BorderSide(color: t.line, width: math.max(1, 1.2 * style.outline))),
           focused: ob(rm, BorderSide(color: t.accent, width: 2)),
         ),
       InputStyle.underline => box(
@@ -408,6 +448,11 @@ class AppTheme {
           fill: t.surface,
           border: ob(style.corners.sm, BorderSide(color: t.ink, width: 2)),
           focused: ob(style.corners.sm, BorderSide(color: t.accent, width: 2.6)),
+        ),
+      InputStyle.tinted => box(
+          fill: t.accent.withValues(alpha: dark ? .16 : .09),
+          border: ob(rm),
+          focused: ob(rm, BorderSide(color: t.accent, width: 1.8)),
         ),
     };
   }
@@ -450,6 +495,13 @@ class AppTheme {
           trackOutlineColor: WidgetStateProperty.all(t.ink),
           trackOutlineWidth: WidgetStateProperty.all(2.2),
         ),
+      ControlStyle.outline => SwitchThemeData(
+          thumbColor: on(readableOn(t.accent, t.bg), t.muted),
+          trackColor: WidgetStateProperty.all(Colors.transparent),
+          trackOutlineColor: on(readableOn(t.accent, t.bg), t.muted),
+          trackOutlineWidth: WidgetStateProperty.all(1.8),
+          thumbIcon: WidgetStateProperty.all(const Icon(null)),
+        ),
     };
   }
 
@@ -487,6 +539,14 @@ class AppTheme {
             thumbColor: t.ink,
             trackShape: const RectangularSliderTrackShape(),
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12, elevation: 0),
+          ),
+        ControlStyle.outline => SliderThemeData(
+            trackHeight: 3,
+            activeTrackColor: readableOn(t.accent, t.bg),
+            inactiveTrackColor: t.line,
+            thumbColor: readableOn(t.accent, t.bg),
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9, elevation: 0),
+            overlayColor: t.accent.withValues(alpha: .12),
           ),
       };
 
@@ -526,6 +586,12 @@ class AppTheme {
           backgroundColor: on(t.accent, t.surface),
           foregroundColor: on(t.onAccent, t.ink),
           side: WidgetStatePropertyAll(BorderSide(color: t.ink, width: 2)),
+        ),
+      ControlStyle.outline => ButtonStyle(
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(style.corners.md))),
+          backgroundColor: on(t.accent.withValues(alpha: .12), Colors.transparent),
+          foregroundColor: on(readableOn(t.accent, t.bg), t.muted),
+          side: WidgetStatePropertyAll(BorderSide(color: readableOn(t.accent, t.bg), width: 1.4)),
         ),
     };
     return SegmentedButtonThemeData(style: b);

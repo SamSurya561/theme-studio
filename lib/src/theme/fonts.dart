@@ -22,9 +22,41 @@ TextTheme fontTextTheme(FontChoice f, TextTheme base) => switch (f) {
       FontChoice.lexend => GoogleFonts.lexendTextTheme(base),
       FontChoice.sora => GoogleFonts.soraTextTheme(base),
       FontChoice.geist => GoogleFonts.geistTextTheme(base),
+      FontChoice.figtree => GoogleFonts.figtreeTextTheme(base),
+      FontChoice.urbanist => GoogleFonts.urbanistTextTheme(base),
+      FontChoice.onest => GoogleFonts.onestTextTheme(base),
+      FontChoice.hanken => GoogleFonts.hankenGroteskTextTheme(base),
+      FontChoice.rubik => GoogleFonts.rubikTextTheme(base),
+      FontChoice.quicksand => GoogleFonts.quicksandTextTheme(base),
+      FontChoice.comfortaa => GoogleFonts.comfortaaTextTheme(base),
+      FontChoice.bricolage => GoogleFonts.bricolageGrotesqueTextTheme(base),
+      FontChoice.lora => GoogleFonts.loraTextTheme(base),
+      FontChoice.merriweather => GoogleFonts.merriweatherTextTheme(base),
+      FontChoice.jetbrainsMono => GoogleFonts.jetBrainsMonoTextTheme(base),
+      FontChoice.playfair => GoogleFonts.playfairDisplayTextTheme(base),
       FontChoice.cormorant => _cormorantTextTheme(base),
       FontChoice.brand => _brandTextTheme(base),
     };
+
+/// The text theme of a whole [style]: headings in its font, the rest in its
+/// body font, with its letter spacing.
+TextTheme styleTextTheme(UiStyle style, TextTheme base) {
+  var t = fontTextTheme(style.font, base);
+  final body = style.bodyFont;
+  if (body != null && body != style.font) {
+    final b = fontTextTheme(body, base);
+    t = t.copyWith(
+      titleSmall: b.titleSmall,
+      bodyLarge: b.bodyLarge,
+      bodyMedium: b.bodyMedium,
+      bodySmall: b.bodySmall,
+      labelLarge: b.labelLarge,
+      labelMedium: b.labelMedium,
+      labelSmall: b.labelSmall,
+    );
+  }
+  return t;
+}
 
 /// Cormorant Garamond for headings and titles (a little
 /// heavier, it is a delicate face), Plus Jakarta Sans for everything else.
@@ -98,6 +130,18 @@ TextStyle fontStyle(FontChoice f, TextStyle? base) => switch (f) {
       FontChoice.lexend => GoogleFonts.lexend(textStyle: base),
       FontChoice.sora => GoogleFonts.sora(textStyle: base),
       FontChoice.geist => GoogleFonts.geist(textStyle: base),
+      FontChoice.figtree => GoogleFonts.figtree(textStyle: base),
+      FontChoice.urbanist => GoogleFonts.urbanist(textStyle: base),
+      FontChoice.onest => GoogleFonts.onest(textStyle: base),
+      FontChoice.hanken => GoogleFonts.hankenGrotesk(textStyle: base),
+      FontChoice.rubik => GoogleFonts.rubik(textStyle: base),
+      FontChoice.quicksand => GoogleFonts.quicksand(textStyle: base),
+      FontChoice.comfortaa => GoogleFonts.comfortaa(textStyle: base),
+      FontChoice.bricolage => GoogleFonts.bricolageGrotesque(textStyle: base),
+      FontChoice.lora => GoogleFonts.lora(textStyle: base),
+      FontChoice.merriweather => GoogleFonts.merriweather(textStyle: base),
+      FontChoice.jetbrainsMono => GoogleFonts.jetBrainsMono(textStyle: base),
+      FontChoice.playfair => GoogleFonts.playfairDisplay(textStyle: base),
       FontChoice.cormorant => GoogleFonts.cormorantGaramond(textStyle: base?.copyWith(fontWeight: FontWeight.w700), fontFeatures: const [FontFeature.liningFigures()]),
       FontChoice.brand => (StudioBrand.current.headingFont ?? StudioBrand.current.bodyFont ?? GoogleFonts.plusJakartaSans)(textStyle: base?.copyWith(fontWeight: FontWeight.w700)),
     };

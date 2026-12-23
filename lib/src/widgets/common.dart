@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../motion/motion.dart';
+import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
 import 'expressive.dart';
@@ -42,7 +43,7 @@ class AppCard extends StatelessWidget {
         ),
       CardStyle.outlined => Material(
           color: color ?? Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: t.line, width: 1.2)),
+          shape: RoundedRectangleBorder(borderRadius: r, side: AppTheme.outlineSide(style, t.line, 1.2)),
           clipBehavior: Clip.antiAlias,
           child: ink,
         ),
@@ -78,6 +79,23 @@ class AppCard extends StatelessWidget {
           ),
           child: Material(color: Colors.transparent, borderRadius: r, clipBehavior: Clip.antiAlias, child: ink),
         ),
+      CardStyle.flat => Material(color: color ?? t.surface, borderRadius: r, clipBehavior: Clip.antiAlias, child: ink),
+      CardStyle.tinted => Material(
+          color: color ?? Color.alphaBlend(t.accent.withValues(alpha: dark ? .16 : .09), t.surface),
+          borderRadius: r,
+          clipBehavior: Clip.antiAlias,
+          child: ink,
+        ),
+      // A glowing line in the accent colour.
+      CardStyle.neon => DecoratedBox(
+          decoration: BoxDecoration(borderRadius: r, boxShadow: [BoxShadow(color: t.accent.withValues(alpha: dark ? .30 : .16), blurRadius: 14)]),
+          child: Material(
+            color: color ?? t.surface,
+            shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: t.accent.withValues(alpha: .75), width: math.max(1, 1.2 * style.outline))),
+            clipBehavior: Clip.antiAlias,
+            child: ink,
+          ),
+        ),
       CardStyle.filled => Material(
           color: color ?? t.surface,
           borderRadius: r,
@@ -86,14 +104,25 @@ class AppCard extends StatelessWidget {
             onTap: onTap,
             child: Container(
               padding: padding,
-              decoration: BoxDecoration(borderRadius: r, border: Border.all(color: t.line)),
+              decoration: BoxDecoration(borderRadius: r, border: style.outline == 0 ? null : Border.all(color: t.line, width: style.outline)),
               child: child,
             ),
           ),
         ),
     };
+    final lifted = style.shadow > 0 && const {CardStyle.filled, CardStyle.outlined, CardStyle.flat, CardStyle.tinted, CardStyle.elevated}.contains(style.card)
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              // Under a see-through card the shadow would show: give it a floor.
+              color: style.card == CardStyle.outlined ? t.bg : null,
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: (dark ? .5 : .16) * style.shadow), blurRadius: 6 + 22 * style.shadow, offset: Offset(0, 2 + 8 * style.shadow))],
+            ),
+            child: card,
+          )
+        : card;
     // Tappable cards give a gentle squeeze under the finger.
-    return onTap == null ? card : Pressable(onTap: onTap, scale: .98, child: card);
+    return onTap == null ? lifted : Pressable(onTap: onTap, scale: .98, child: lifted);
   }
 }
 

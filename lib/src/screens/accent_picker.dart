@@ -47,16 +47,17 @@ class _AccentSectionState extends ConsumerState<AccentSection> {
     }
 
     final customs = [
-      for (final h in s.recentColors)
+      // A colour that came with a theme is shown too.
+      for (final h in {if (AppTokens.parseHex(current) != null) current.toUpperCase(), ...s.recentColors})
         if (!AppTokens.accents.values.any((v) => AppTokens.hexOf(v) == h)) h,
     ];
+    bool chosen(MapEntry<String, Color> e) => current == e.key || current.toUpperCase() == AppTokens.hexOf(e.value);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
         child: Row(children: [
-          Text(tr('Accent colour'), style: context.text.labelLarge?.copyWith(color: t.muted)),
-          const Spacer(),
+          Expanded(child: Text(tr('Accent colour'), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.labelLarge?.copyWith(color: t.muted))),
           Container(width: 14, height: 14, decoration: BoxDecoration(color: currentColor, shape: BoxShape.circle, border: Border.all(color: t.line))),
           const SizedBox(width: 6),
           Text(AppTokens.labelFor(current), style: context.text.labelLarge?.copyWith(color: t.accent, fontWeight: FontWeight.w800)),
@@ -102,7 +103,7 @@ class _AccentSectionState extends ConsumerState<AccentSection> {
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
         child: Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final e in AppTokens.accents.entries) _Swatch(name: e.key, color: e.value, selected: current == e.key, onTap: () => pick(e.key)),
+          for (final e in AppTokens.accents.entries) _Swatch(name: e.key, color: e.value, selected: chosen(e), onTap: () => pick(e.key)),
           for (final h in customs) _Swatch(name: h, color: AppTokens.colorFor(h), selected: current.toUpperCase() == h, onTap: () => pick(h)),
           Tooltip(
             message: tr('Your own colour'),

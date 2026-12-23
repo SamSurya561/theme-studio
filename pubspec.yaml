@@ -1,6 +1,6 @@
 name: theme_studio
 description: Theme Studio and Appearance for every app. Themes, colours, fonts, icons, corners, motion, glass, navigation bars and app icons, with each app's own brand.
-version: 1.1.0
+version: 2.0.0
 publish_to: none
 
 environment:
@@ -25,6 +25,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # "What's new", also shown inside apps.
+  assets:
+    - CHANGELOG.md
   plugin:
     platforms:
       android:

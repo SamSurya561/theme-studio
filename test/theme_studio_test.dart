@@ -54,8 +54,9 @@ void main() {
 
   test('nothing from another brand is left in the plugin', () {
     StudioBrand.current = _brand;
-    expect(AppTokens.accents.keys.where((k) => k.contains('ARK')), isEmpty);
-    expect(ThemePreset.all.where((p) => p.name.contains('ARK')), isEmpty);
+    StudioBrand.current = const StudioBrand(appName: 'Other', themeName: 'Other look', colors: {'Other Red': Color(0xFFB00020)});
+    expect(AppTokens.accents.keys.where((k) => k.contains('Cafe')), isEmpty);
+    expect(ThemePreset.all.where((p) => p.name.contains('Cafe')), isEmpty);
     for (var i = 0; i < 200; i++) {
       final t = surpriseTheme(allowGlass: true);
       expect(AppTokens.accents.keys, contains(t.accent));

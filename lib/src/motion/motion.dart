@@ -17,7 +17,7 @@ abstract final class Motion {
   static double get _speed => UiStyle.current.speed;
   static Duration _d(int ms) => _m == MotionStyle.off
       ? Duration.zero
-      : Duration(milliseconds: (ms * (_m == MotionStyle.snappy ? .75 : (_m == MotionStyle.minimal ? .7 : 1)) / _speed).round());
+      : Duration(milliseconds: (ms * (_m == MotionStyle.snappy ? .75 : (_m == MotionStyle.minimal ? .7 : (_m == MotionStyle.gentle ? 1.35 : (_m == MotionStyle.elastic ? 1.25 : 1)))) / _speed).round());
 
   /// Spatial spring (position, size, scale). Expressive: a gentle overshoot;
   /// other styles follow their own feel. Never use it for opacity.
@@ -25,6 +25,8 @@ abstract final class Motion {
         MotionStyle.bouncy => const SpringCurve(damping: .72),
         MotionStyle.smooth => const Cubic(0.22, 0.25, 0, 1),
         MotionStyle.ios => const SpringCurve(damping: .88),
+        MotionStyle.elastic => const SpringCurve(damping: .48),
+        MotionStyle.gentle => Curves.easeInOutCubic,
         MotionStyle.snappy => Curves.easeOutQuart,
         MotionStyle.minimal || MotionStyle.off => Curves.easeOut,
       };
@@ -33,6 +35,7 @@ abstract final class Motion {
   static Curve get springFast => switch (_m) {
         MotionStyle.bouncy => const SpringCurve(damping: .85),
         MotionStyle.ios => const SpringCurve(damping: .95),
+        MotionStyle.elastic => const SpringCurve(damping: .65),
         MotionStyle.smooth => Curves.easeOutCubic,
         _ => Curves.easeOut,
       };
@@ -41,6 +44,8 @@ abstract final class Motion {
   static Curve get bounce => switch (_m) {
         MotionStyle.bouncy => const SpringCurve(damping: .5),
         MotionStyle.ios => const SpringCurve(damping: .72),
+        MotionStyle.elastic => const SpringCurve(damping: .32),
+        MotionStyle.gentle => Curves.easeInOut,
         MotionStyle.snappy => Curves.easeOutBack,
         MotionStyle.smooth => const Cubic(0.33, 0, 0.1, 1),
         _ => Curves.easeOut,
@@ -49,6 +54,7 @@ abstract final class Motion {
   /// Signature curve (Material 3 "emphasized decelerate").
   static Curve get emphasized => switch (_m) {
         MotionStyle.ios => const Cubic(0.25, 0.1, 0.25, 1),
+        MotionStyle.gentle => Curves.easeInOut,
         MotionStyle.smooth => const Cubic(0.22, 0.25, 0, 1),
         MotionStyle.minimal || MotionStyle.off => Curves.easeOut,
         _ => const Cubic(0.05, 0.7, 0.1, 1),
@@ -61,7 +67,7 @@ abstract final class Motion {
   static const Curve exit = Cubic(0.3, 0, 1, 1);
 
   /// Light, friendly overshoot for small "joy" moments.
-  static Curve get pop => _m == MotionStyle.bouncy || _m == MotionStyle.snappy ? const Cubic(0.175, 0.885, 0.32, 1.275) : emphasized;
+  static Curve get pop => _m == MotionStyle.bouncy || _m == MotionStyle.snappy || _m == MotionStyle.elastic ? const Cubic(0.175, 0.885, 0.32, 1.275) : emphasized;
 
   static Duration get quick => _d(150);
   static Duration get medium => _d(_m == MotionStyle.smooth ? 360 : 300);
@@ -72,6 +78,8 @@ abstract final class Motion {
         MotionStyle.bouncy => const SpringCurve(damping: .5),
         MotionStyle.smooth => const Cubic(0.22, 0.25, 0, 1),
         MotionStyle.ios => const SpringCurve(damping: .78),
+        MotionStyle.elastic => const SpringCurve(damping: .28),
+        MotionStyle.gentle => Curves.easeInOutCubic,
         MotionStyle.snappy => Curves.easeOutBack,
         MotionStyle.minimal || MotionStyle.off => Curves.easeOut,
       };

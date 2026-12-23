@@ -388,7 +388,29 @@ class ExpressiveShapeBorder extends ShapeBorder {
           ..addRRect(RRect.fromRectAndRadius(Rect.fromCircle(center: rect.center, radius: rect.shortestSide / 2), Radius.circular(rect.shortestSide * .26))),
         BadgeShape.square => Path()
           ..addRRect(RRect.fromRectAndRadius(Rect.fromCircle(center: rect.center, radius: rect.shortestSide / 2), Radius.circular(rect.shortestSide * .06))),
+        BadgeShape.hexagon => _polygon(rect, 6, math.pi / 6),
+        BadgeShape.diamond => _polygon(rect, 4, 0),
+        BadgeShape.leaf => Path()..addRRect(_leaf(rect)),
       };
+
+  /// A shape with [n] straight sides and slightly rounded corners.
+  static Path _polygon(Rect rect, int n, double turn) {
+    final c = rect.center, r = rect.shortestSide / 2;
+    Offset at(int k) => c + Offset(math.cos(k * 2 * math.pi / n + turn), math.sin(k * 2 * math.pi / n + turn)) * r;
+    final path = Path();
+    for (var k = 0; k < n; k++) {
+      final p = at(k), from = Offset.lerp(p, at(k - 1), .16)!, to = Offset.lerp(p, at(k + 1), .16)!;
+      k == 0 ? path.moveTo(from.dx, from.dy) : path.lineTo(from.dx, from.dy);
+      path.quadraticBezierTo(p.dx, p.dy, to.dx, to.dy);
+    }
+    return path..close();
+  }
+
+  static RRect _leaf(Rect rect) {
+    final box = Rect.fromCircle(center: rect.center, radius: rect.shortestSide / 2);
+    final big = Radius.circular(rect.shortestSide * .5), small = Radius.circular(rect.shortestSide * .12);
+    return RRect.fromRectAndCorners(box, topLeft: big, bottomRight: big, topRight: small, bottomLeft: small);
+  }
 
   /// An iOS-style squircle (superellipse, n = 4.5) filling [r].
   static Path squirclePath(Rect r) {
@@ -623,6 +645,14 @@ class HeroCard extends StatelessWidget {
           ),
           child: ClipRRect(borderRadius: radius, child: Stack(children: [...decor, inner])),
         ),
+      HeroStyle.mesh || HeroStyle.stripes || HeroStyle.glow => Container(
+          margin: margin,
+          decoration: BoxDecoration(borderRadius: radius, boxShadow: [BoxShadow(color: base.withValues(alpha: .25), blurRadius: 24, offset: const Offset(0, 10))]),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: CustomPaint(painter: HeroPainter(style.hero, base, deep, on), child: Stack(children: [...decor, inner])),
+          ),
+        ),
       HeroStyle.expressive => Container(
           margin: margin,
           decoration: BoxDecoration(
@@ -690,4 +720,51 @@ class _TintedGlass extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Draws the mesh, striped and glowing top cards.
+class HeroPainter extends CustomPainter {
+  const HeroPainter(this.style, this.base, this.deep, this.on);
+  final HeroStyle style;
+  final Color base, deep, on;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas.save();
+    canvas.clipRect(box);
+    void blob(Offset at, double r, Color c) => canvas.drawCircle(at, r, Paint()..shader = RadialGradient(colors: [c, c.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: at, radius: r)));
+    final w = size.width, h = size.height;
+    canvas.drawRect(box, Paint()..color = base);
+    switch (style) {
+      case HeroStyle.mesh:
+        // Neighbouring hues, all as light as the accent, so words stay readable.
+        final c = HSLColor.fromColor(base);
+        Color hue(double d) {
+          var x = c.withHue((c.hue + d) % 360);
+          // Some hues (yellow) are brighter: tone them down under light words.
+          while (on.computeLuminance() > .5 && x.toColor().computeLuminance() > .28 && x.lightness > .05) {
+            x = x.withLightness(x.lightness - .03);
+          }
+          return x.toColor();
+        }
+        blob(Offset(w * .05, 0), w * .6, hue(-38));
+        blob(Offset(w, h * .2), w * .55, hue(34));
+        blob(Offset(w * .6, h * 1.2), w * .5, deep);
+      case HeroStyle.stripes:
+        final pen = Paint()
+          ..color = on.withValues(alpha: .08)
+          ..strokeWidth = 14;
+        for (var x = -h; x < w + h; x += 34) {
+          canvas.drawLine(Offset(x, h + 10), Offset(x + h + 20, -10), pen);
+        }
+      default:
+        blob(Offset(w * .85, -h * .1), w * .6, on.withValues(alpha: .28));
+        blob(Offset(0, h * 1.1), w * .5, deep);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(HeroPainter o) => o.style != style || o.base != base || o.deep != deep || o.on != on;
 }

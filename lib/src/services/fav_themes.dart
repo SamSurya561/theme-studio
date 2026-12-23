@@ -100,14 +100,7 @@ class FavThemesCtrl extends Notifier<List<FavTheme>> {
   /// One tap: the whole look and its colours.
   void apply(FavTheme f) {
     ref.read(uiStyleProvider.notifier).set(f.style);
-    final c = ref.read(settingsProvider.notifier);
-    c.setAccent(f.accent);
-    if (f.accentDark == null) {
-      c.setSplitAccent(false);
-    } else {
-      c.setSplitAccent(true);
-      c.setAccent(f.accentDark!, dark: true);
-    }
+    ref.read(settingsProvider.notifier).setAccents(f.accent, f.accentDark);
   }
 
   void rename(FavTheme f, String name) => _save([for (final x in state) x.id == f.id ? x.copyWith(name: name.trim()) : x]);
@@ -153,7 +146,7 @@ final favThemesProvider = NotifierProvider<FavThemesCtrl, List<FavTheme>>(FavThe
   final r = rnd ?? Random();
   T pick<T>(List<T> v) => v[r.nextInt(v.length)];
   final glass = allowGlass && r.nextInt(4) == 0; // now and then, a glass look
-  final palette = r.nextInt(3) == 0 ? ColorPalette.brand : ColorPalette.standard;
+  final palette = r.nextInt(4) == 0 ? ColorPalette.brand : pick(ColorPalette.values);
   final style = UiStyle(
     preset: 'custom',
     icons: pick(IconStyle.values),
@@ -169,6 +162,10 @@ final favThemesProvider = NotifierProvider<FavThemesCtrl, List<FavTheme>>(FavThe
     progress: pick(ProgressStyle.values),
     decorations: r.nextBool(),
     palette: palette,
+    button: pick(ButtonLook.values),
+    backdrop: r.nextInt(3) == 0 ? pick(BackdropStyle.values) : BackdropStyle.plain,
+    shadow: r.nextInt(4) == 0 ? .5 : 0,
+    wash: r.nextInt(4) == 0 ? .5 : 0,
   );
   final names = AppTokens.accents.keys.where((k) => k != 'Black' && k != 'White').toList();
   final accent = palette == ColorPalette.brand && r.nextBool() ? StudioBrand.current.accent : pick(names);

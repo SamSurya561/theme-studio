@@ -161,6 +161,8 @@ class _AppNavBarState extends State<AppNavBar> with SingleTickerProviderStateMix
       NavStyle.line => _line(context),
       NavStyle.spotlight => _spotlight(context),
       NavStyle.dot => _dot(context),
+      NavStyle.island => _island(context),
+      NavStyle.blocks => _blocks(context),
     };
   }
 
@@ -224,11 +226,11 @@ class _AppNavBarState extends State<AppNavBar> with SingleTickerProviderStateMix
 
   /// A floating bar (rounded, above the bottom edge). Glass when the theme's
   /// cards are glass.
-  Widget _float(BuildContext context, Widget child, {double extraTop = 0, Color? color, bool clip = true}) {
+  Widget _float(BuildContext context, Widget child, {double extraTop = 0, Color? color, bool clip = true, double side = 14, double? round}) {
     final t = context.t;
     final s = UiStyle.current;
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
-    final radius = AppTokens.rXl;
+    final radius = round ?? AppTokens.rXl;
     final bar = SizedBox(height: kNavBarHeight, child: child);
     final Widget surface;
     if (s.card == CardStyle.glass && color == null) {
@@ -246,7 +248,56 @@ class _AppNavBarState extends State<AppNavBar> with SingleTickerProviderStateMix
         child: bar,
       );
     }
-    return Padding(padding: EdgeInsets.fromLTRB(14, extraTop, 14, bottom + 10), child: surface);
+    return Padding(padding: EdgeInsets.fromLTRB(side, extraTop, side, bottom + 10), child: surface);
+  }
+
+  // ── Island ──
+  Widget _island(BuildContext context) {
+    final t = context.t;
+    // As small as it can be: about 58 for each tab, plus the gap for +.
+    final want = 58.0 * _n + (_hasGap ? _kGap : 0);
+    return LayoutBuilder(
+      builder: (context, box) => _float(
+        context,
+        side: math.max(14, (box.maxWidth - want) / 2),
+        round: 99,
+        LayoutBuilder(builder: (context, c) {
+          final w = c.maxWidth, x = _x(w, Motion.spring);
+          return Stack(children: [
+            Positioned(
+              left: x - 23,
+              top: (kNavBarHeight - 46) / 2,
+              width: 46,
+              height: 46,
+              child: DecoratedBox(decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle)),
+            ),
+            _row((i, sel) => Center(child: _icon(widget.items[i].icon, sel ? t.onAccent : t.muted))),
+          ]);
+        }),
+      ),
+    );
+  }
+
+  // ── Blocks ──
+  Widget _blocks(BuildContext context) {
+    final t = context.t;
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    final thick = UiStyle.current.card == CardStyle.brutal ? 2.0 : 1.0;
+    return Container(
+      decoration: BoxDecoration(color: t.surface.withValues(alpha: 1), border: Border(top: BorderSide(color: t.line, width: thick))),
+      padding: EdgeInsets.only(bottom: bottom),
+      height: kNavBarHeight + bottom + thick,
+      child: _row((i, sel) => AnimatedContainer(
+            duration: Motion.quick,
+            color: sel ? t.accent : t.accent.withValues(alpha: 0),
+            alignment: Alignment.center,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              _icon(widget.items[i].icon, sel ? t.onAccent : t.muted),
+              const SizedBox(height: 3),
+              Text(widget.items[i].label, maxLines: 1, style: _label(context, sel, color: sel ? t.onAccent : t.muted)),
+            ]),
+          )),
+    );
   }
 
   // ── Liquid Glass lens (iOS 26) ──

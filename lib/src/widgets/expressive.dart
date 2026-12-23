@@ -537,6 +537,20 @@ class HeroCard extends StatelessWidget {
   final Color? color;
   final VoidCallback? onTap;
 
+  /// The colour for words and icons on this card. The glass card is the accent
+  /// mixed with what is behind it, so it can differ from the accent's own.
+  static Color textOn(BuildContext context) {
+    final t = context.t;
+    final s = UiStyle.current;
+    if (s.hero != HeroStyle.glass) return t.onAccent;
+    return AppTokens.onColor(Color.alphaBlend(t.accent.withValues(alpha: _TintedGlass.strength(s)), t.bg.withValues(alpha: 1)));
+  }
+
+  /// The colour for words on a button filled with [textOn]: the accent if it
+  /// can be read there, otherwise black.
+  static Color buttonText(BuildContext context) =>
+      textOn(context) == Colors.white && AppTokens.onColor(context.t.accent) != Colors.white ? AppTokens.black : context.t.accent;
+
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -550,7 +564,7 @@ class HeroCard extends StatelessWidget {
     final brand = color == null && style.palette == ColorPalette.brand && StudioBrand.current.bands != null;
     final brandGold = brand && t.onAccent.computeLuminance() < .5;
     // Text colour that reads on this card (black on the White accent).
-    final on = color == null ? t.onAccent : Colors.white;
+    final on = color == null ? textOn(context) : Colors.white;
     final theme = Theme.of(context);
     final text = theme.textTheme.apply(bodyColor: on, displayColor: on);
     final radius = BorderRadius.circular(AppTokens.rXl);
@@ -647,6 +661,7 @@ class _TintedGlass extends StatelessWidget {
   final double radius;
   final Color tint;
   final Widget child;
+  static double strength(UiStyle s) => .45 + s.tint * .35;
 
   @override
   Widget build(BuildContext context) {
@@ -667,7 +682,7 @@ class _TintedGlass extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
             child: DecoratedBox(
               // The tint: strong enough for white text, still see-through.
-              decoration: BoxDecoration(color: tint.withValues(alpha: .45 + s.tint * .35)),
+              decoration: BoxDecoration(color: tint.withValues(alpha: strength(s))),
               child: child,
             ),
           ),

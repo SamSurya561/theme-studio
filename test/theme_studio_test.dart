@@ -67,4 +67,19 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LogoMark(size: 40, fg: Colors.white, bg: Colors.black)));
     expect(find.text('B'), findsOneWidget);
   });
+
+  test('words on every accent can be read', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
+      return x > y ? x / y : y / x;
+    }
+
+    for (final c in [...AppTokens.accents.values, const Color(0xFFBA914F), const Color(0xFFFFEE00)]) {
+      for (final brand in [true, false]) {
+        for (final t in [AppTokens.light(c, brand: brand), AppTokens.dark(c, brand: brand)]) {
+          expect(contrast(t.onAccent, t.accent), greaterThan(2.9), reason: '$c brand=$brand');
+        }
+      }
+    }
+  });
 }

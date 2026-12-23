@@ -115,7 +115,6 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const white = Color(0xFFF4F4F5);
   static bool isMono(Color c) => c == black || c == white;
 
-  /// Black or white, whichever reads on [c].
   /// White, unless it would be hard to read on [c] (contrast under 3, like on gold).
   static Color onColor(Color c) => c.computeLuminance() <= .30 ? Colors.white : const Color(0xFF111111);
 
@@ -123,7 +122,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       ? AppTokens(
           accent: isMono(accent) ? black : accent,
           accentDeep: isMono(accent) ? const Color(0xFF3A3A3C) : _darken(accent, .12),
-          onAccent: onColor(accent),
+          onAccent: isMono(accent) ? Colors.white : onColor(accent),
           bg: StudioBrand.current.light.bg,
           surface: StudioBrand.current.light.surface,
           surfaceAlt: StudioBrand.current.light.surfaceAlt,
@@ -137,8 +136,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
         )
       : AppTokens(
         accent: isMono(accent) ? black : accent,
-        accentDeep: isMono(accent) ? const Color(0xFF3A3A3C) : _darken(accent, .22),
-        onAccent: Colors.white,
+        accentDeep: isMono(accent) ? const Color(0xFF3A3A3C) : _darken(accent, onColor(accent) == Colors.white ? .22 : .10),
+        onAccent: isMono(accent) ? Colors.white : onColor(accent),
         bg: const Color(0xFFF7F5F2),
         surface: Colors.white,
         surfaceAlt: const Color(0xFFF0ECE6),
@@ -156,7 +155,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       ? AppTokens(
           accent: isMono(accent) ? white : _night(accent),
           accentDeep: isMono(accent) ? const Color(0xFFA1A1AA) : _darken(accent, .25),
-          onAccent: onColor(_night(accent)),
+          onAccent: isMono(accent) ? const Color(0xFF111111) : onColor(_night(accent)),
           bg: amoled ? Colors.black : StudioBrand.current.dark.bg,
           surface: amoled ? const Color(0xFF110D0C) : StudioBrand.current.dark.surface,
           surfaceAlt: amoled ? const Color(0xFF1C1615) : StudioBrand.current.dark.surfaceAlt,
@@ -170,8 +169,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
         )
       : AppTokens(
         accent: isMono(accent) ? white : _night(accent),
-        accentDeep: isMono(accent) ? const Color(0xFFA1A1AA) : _darken(accent, .30),
-        onAccent: isMono(accent) ? const Color(0xFF111111) : Colors.white,
+        // With dark words on it, it can't get as dark.
+        accentDeep: isMono(accent) ? const Color(0xFFA1A1AA) : _darken(accent, onColor(_night(accent)) == Colors.white ? .30 : .10),
+        onAccent: isMono(accent) ? const Color(0xFF111111) : onColor(_night(accent)),
         bg: amoled ? Colors.black : const Color(0xFF0D0E10),
         surface: amoled ? const Color(0xFF0B0B0C) : const Color(0xFF16181B),
         surfaceAlt: amoled ? const Color(0xFF151618) : const Color(0xFF1F2226),

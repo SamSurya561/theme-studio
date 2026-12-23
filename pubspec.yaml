@@ -1,6 +1,6 @@
 name: theme_studio
 description: Theme Studio and Appearance for every app. Themes, colours, fonts, icons, corners, motion, glass, navigation bars and app icons, with each app's own brand.
-version: 1.0.0
+version: 1.0.1
 publish_to: none
 
 environment:

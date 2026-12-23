@@ -18,7 +18,7 @@ dependencies:
   theme_studio:
     git:
       url: https://github.com/SamSurya561/theme-studio.git
-      ref: v1.0.0
+      ref: v1.0.1
 ```
 
 **2.** In `lib/main.dart`, describe the brand and start:

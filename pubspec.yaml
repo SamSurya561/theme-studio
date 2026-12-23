@@ -1,0 +1,32 @@
+name: theme_studio
+description: Theme Studio and Appearance for every app. Themes, colours, fonts, icons, corners, motion, glass, navigation bars and app icons, with each app's own brand.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  flutter_animate: ^4.5.2
+  google_fonts: ^8.2.1
+  intl: any
+  liquid_glass_widgets: ^1.27.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.samsurya.theme_studio
+        pluginClass: ThemeStudioPlugin

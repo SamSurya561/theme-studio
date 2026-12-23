@@ -1,0 +1,31 @@
+/// Theme Studio and Appearance for any app. See README.md.
+library;
+
+export 'src/branding/logo.dart';
+export 'src/i18n/i18n.dart' show studioTranslate;
+export 'src/motion/motion.dart';
+export 'src/screens/accent_picker.dart';
+export 'src/screens/app_icon_screen.dart';
+export 'src/screens/appearance_screen.dart';
+export 'src/screens/theme_studio_screen.dart';
+export 'src/services/brand_service.dart';
+export 'src/services/fav_themes.dart';
+export 'src/services/settings_service.dart';
+export 'src/services/sun.dart';
+export 'src/services/ui_style_service.dart';
+export 'src/studio_app.dart';
+export 'src/studio_brand.dart';
+export 'src/theme/app_theme.dart';
+export 'src/theme/fonts.dart';
+export 'src/theme/tokens.dart';
+export 'src/theme/ui_icons.dart';
+export 'src/theme/ui_style.dart';
+export 'src/utils/errors.dart';
+export 'src/widgets/app_menu.dart';
+export 'src/widgets/app_select.dart';
+export 'src/widgets/common.dart';
+export 'src/widgets/controls.dart';
+export 'src/widgets/expressive.dart';
+export 'src/widgets/glass.dart';
+export 'src/widgets/glass_modals.dart';
+export 'src/widgets/nav_bars.dart';

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- New **Black & Gold** theme: royal gold on black at night, black on ivory by day, Playfair headings and Mulish text. Its colours are a palette of their own, to use in any theme.
+- Themes can have one colour for Light mode and another for Dark mode.
+- A new font: Mulish.
+- The small Light, Dark and palette previews show the colour each mode really has.
+- An app that uses a shared theme as its own keeps its own fonts and colours in it.
+
 ## 2.0.0
 
 - The **Theme Studio app**: try every theme and element on your phone, see what each version brings, and get new versions inside the app.

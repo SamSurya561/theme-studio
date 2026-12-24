@@ -296,7 +296,7 @@ class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
           selected: s.palette,
           label: (v) => tr(v.label),
           preview: (v, _) {
-            final p = AppTokens.of(v, b, settings.accent);
+            final p = AppTokens.of(v, b, settings.accentFor(b));
             return Container(
               width: 74,
               height: 38,
@@ -648,17 +648,19 @@ class ThemeModePicker extends ConsumerWidget {
   }
 }
 
-class _ModeCard extends StatelessWidget {
+class _ModeCard extends ConsumerWidget {
   const _ModeCard({required this.kind, required this.label, required this.selected, required this.onTap});
   final String kind, label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
+    final settings = ref.watch(settingsProvider);
     Widget screen(bool dark) {
-      final p = AppTokens.forStyle(UiStyle.current, dark ? Brightness.dark : Brightness.light, t.accent);
+      final b = dark ? Brightness.dark : Brightness.light;
+      final p = AppTokens.forStyle(UiStyle.current, b, settings.accentFor(b));
       return Container(
         color: p.bg,
         padding: const EdgeInsets.all(6),

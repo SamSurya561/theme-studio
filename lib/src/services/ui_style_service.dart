@@ -36,7 +36,7 @@ class UiStyleCtrl extends Notifier<UiStyle> {
   /// theme's own colour too; otherwise only its shapes, fonts and so on.
   void applyPreset(ThemePreset p, {bool color = true}) {
     set(p.style);
-    if (color) ref.read(settingsProvider.notifier).setThemeAccent(p.accent);
+    if (color) ref.read(settingsProvider.notifier).setThemeAccent(p.accent, p.accentDark);
   }
 
   /// Back to the preset this style came from (or the brand's).

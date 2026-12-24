@@ -45,6 +45,7 @@ enum FontChoice {
   playfair('Playfair Display', 'Magazine serif'),
   lora('Lora', 'Book serif'),
   merriweather('Merriweather', 'Easy reading serif'),
+  mulish('Mulish', 'Calm text, goes with serifs'),
   jetbrainsMono('JetBrains Mono', 'Code & terminals'),
 
   /// The fonts given in [StudioBrand].
@@ -213,7 +214,8 @@ enum ColorPalette {
   paper('Paper', 'Warm like an old book'),
   midnight('Midnight', 'Deep navy nights'),
   terminal('Terminal', 'Green on black'),
-  sunset('Sunset', 'Peach and warm brown');
+  sunset('Sunset', 'Peach and warm brown'),
+  blackGold('Black & Gold', 'Black, ivory and royal gold');
 
   const ColorPalette(this.label, this.note);
   final String label;
@@ -549,10 +551,13 @@ enum ThemeGroup {
 
 /// A complete look you can pick in one tap.
 class ThemePreset {
-  const ThemePreset(this.id, this.name, this.description, this.style, this.preview, {this.accent, this.group = ThemeGroup.clean});
+  const ThemePreset(this.id, this.name, this.description, this.style, this.preview, {this.accent, this.accentDark, this.group = ThemeGroup.clean});
 
   /// The colour that belongs to it ('#RRGGBB'). Null: yours stays.
   final String? accent;
+
+  /// Its colour in Dark mode, when that is another one than [accent].
+  final String? accentDark;
   final ThemeGroup group;
   final String id;
   final String name;
@@ -565,9 +570,16 @@ class ThemePreset {
   /// The app's own theme first, then the shared ones.
   static List<ThemePreset> get all {
     final b = StudioBrand.current;
-    // A brand can use a shared theme as its own: that one then comes first.
+    // A brand can use a shared theme as its own: that one then comes first,
+    // with whatever the brand changed in it (its fonts, its colours).
     final own = shared.where((p) => p.id == b.style.preset).firstOrNull;
-    if (own != null) return [own, ...shared.where((p) => p != own)];
+    if (own != null) {
+      return [
+        ThemePreset(own.id, b.themeName ?? own.name, own.description, b.style, own.preview,
+            accent: own.accent == null ? null : b.accent, accentDark: own.accent == null ? null : b.darkAccent, group: own.group),
+        ...shared.where((p) => p != own),
+      ];
+    }
     return [ThemePreset('brand', b.name, b.themeNote, b.style, [b.light.bg, b.light.surface, b.colors[b.accent] ?? b.colors.values.first]), ...shared];
   }
 
@@ -590,7 +602,32 @@ class ThemePreset {
     palette: ColorPalette.shadcn,
   );
 
+  /// Black, ivory and royal gold: gold on black at night, black on ivory by day.
+  static const blackGold = UiStyle(
+    preset: 'blackgold',
+    font: FontChoice.playfair,
+    bodyFont: FontChoice.mulish,
+    badge: BadgeShape.circle,
+    motion: MotionStyle.smooth,
+    card: CardStyle.outlined,
+    hero: HeroStyle.solid,
+    input: InputStyle.outlined,
+    progress: ProgressStyle.thin,
+    decorations: false,
+    palette: ColorPalette.blackGold,
+  );
+
   static const shared = <ThemePreset>[
+    ThemePreset(
+      'blackgold',
+      'Black & Gold',
+      'Royal gold on black at night, black on ivory by day, Playfair headings',
+      blackGold,
+      [Color(0xFF0C0B0A), Color(0xFF23201C), Color(0xFFD4A84B)],
+      accent: '#0C0B0A',
+      accentDark: '#D4A84B',
+      group: ThemeGroup.classic,
+    ),
     ThemePreset(
       'shadcn',
       'Shadcn',

@@ -26,7 +26,7 @@ void main() {
     for (final p in ThemePreset.all) {
       for (final b in Brightness.values) {
         for (final wash in [0.0, 1.0]) {
-          final t = AppTokens.forStyle(p.style.copyWith(wash: wash), b, AppTokens.colorFor(p.accent));
+          final t = AppTokens.forStyle(p.style.copyWith(wash: wash), b, AppTokens.colorFor((b == Brightness.dark ? p.accentDark : null) ?? p.accent));
           final why = '${p.name} ${b.name} wash $wash';
           for (final page in [t.bg, Color.alphaBlend(t.surface, t.bg)]) {
             expect(contrast(t.ink, page), greaterThan(7), reason: '$why ink');
@@ -36,6 +36,38 @@ void main() {
         }
       }
     }
+  });
+
+  test('Black & Gold: exact colours, black by day and gold by night', () async {
+    final p = ThemePreset.byId('blackgold')!;
+    final day = AppTokens.forStyle(p.style, Brightness.light, AppTokens.colorFor(p.accent)), night = AppTokens.forStyle(p.style, Brightness.dark, AppTokens.colorFor(p.accentDark));
+    expect((day.accent, day.bg), (const Color(0xFF0C0B0A), const Color(0xFFF7F1E5)));
+    expect((night.accent, night.bg), (const Color(0xFFD4A84B), const Color(0xFF0C0B0A)));
+    expect(contrast(night.accent, night.surface), greaterThan(7));
+    expect(contrast(night.onAccent, night.accent), greaterThan(7));
+    expect(contrast(day.warning, day.bg), greaterThan(4.5));
+
+    final c = await open();
+    c.read(uiStyleProvider.notifier).applyPreset(p);
+    expect((c.read(settingsProvider).accentName, c.read(settingsProvider).darkAccentName), ('#0C0B0A', '#D4A84B'));
+    c.read(uiStyleProvider.notifier).applyPreset(ThemePreset.byId('shadcn')!);
+    expect((c.read(settingsProvider).accentName, c.read(settingsProvider).darkAccentName), ('Leaf', null));
+  });
+
+  test('an app can have Black & Gold as its own, with its own fonts and colour names', () async {
+    StudioBrand.current = StudioBrand(
+      appName: 'Feast',
+      colors: const {'Feast Black': Color(0xFF0C0B0A), 'Feast Gold': Color(0xFFD4A84B)},
+      darkAccent: 'Feast Gold',
+      style: ThemePreset.blackGold.copyWith(preset: 'blackgold', font: FontChoice.brand),
+    );
+    final c = await open();
+    expect(ThemePreset.all.where((p) => p.id == 'blackgold' || p.id == 'brand'), hasLength(1));
+    expect(c.read(uiStyleProvider).font, FontChoice.brand);
+    c.read(uiStyleProvider.notifier).applyPreset(ThemePreset.byId('ocean')!);
+    c.read(uiStyleProvider.notifier).applyPreset(ThemePreset.all.first);
+    expect(c.read(uiStyleProvider).font, FontChoice.brand);
+    expect((c.read(settingsProvider).accentName, c.read(settingsProvider).darkAccentName), ('Feast Black', 'Feast Gold'));
   });
 
   test('a look saved before 2.0 still looks the same', () {

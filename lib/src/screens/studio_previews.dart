@@ -77,7 +77,7 @@ class ThemePresetCard extends ConsumerWidget {
     final s = preset.style;
     final settings = ref.watch(settingsProvider);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final own = accent ?? AppTokens.colorFor(preset.accent ?? (dark ? settings.darkAccentName ?? settings.accentName : settings.accentName));
+    final own = accent ?? AppTokens.colorFor((dark ? preset.accentDark : null) ?? preset.accent ?? (dark ? settings.darkAccentName ?? settings.accentName : settings.accentName));
     final p = AppTokens.forStyle(s, dark ? Brightness.dark : Brightness.light, own);
     final acc = p.accent, surf = p.surface.withValues(alpha: 1), ink = p.ink;
     final rc = s.corners.lg * .45;

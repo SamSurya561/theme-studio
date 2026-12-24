@@ -60,7 +60,7 @@ dependencies:
   theme_studio:
     git:
       url: https://github.com/SamSurya561/theme-studio.git
-      ref: v2.0.0
+      ref: v2.1.0
 ```
 
 The `ref` keeps your app on that version until you change it, so an update never surprises you.

@@ -125,9 +125,9 @@ class SettingsController extends Notifier<AppSettings> {
     }
   }
 
-  /// A theme brings its own [color], or none. The person's own colour is kept
+  /// A theme brings its own [color] (and maybe another one for [dark] mode), or none. The person's own colour is kept
   /// aside, and comes back with the next theme that has none.
-  void setThemeAccent(String? color) {
+  void setThemeAccent(String? color, [String? dark]) {
     final fromTheme = _p.getString('accentTheme') == state.accentName;
     void put(String light, String? dark) {
       _p.setString('accent', light);
@@ -138,7 +138,7 @@ class SettingsController extends Notifier<AppSettings> {
     if (color != null) {
       if (!fromTheme) _p.setStringList('accentMine', [state.accentName, ?state.darkAccentName]);
       _p.setString('accentTheme', color);
-      put(color, null);
+      put(color, dark);
     } else if (fromTheme) {
       final mine = _p.getStringList('accentMine') ?? [StudioBrand.current.accent, ?StudioBrand.current.darkAccent];
       _p.remove('accentTheme');

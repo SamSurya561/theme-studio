@@ -132,7 +132,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   /// The colours of [palette] for Light or Dark mode.
   static AppTokens of(ColorPalette palette, Brightness b, Color accent, {bool amoled = false}) => sharedPalettes.containsKey(palette)
-      ? _shared(b == Brightness.light ? sharedPalettes[palette]!.light : sharedPalettes[palette]!.dark, b, accent, amoled)
+      ? _shared(b == Brightness.light ? sharedPalettes[palette]!.light : sharedPalettes[palette]!.dark, b, accent, amoled, exact: palette == ColorPalette.blackGold)
       : switch ((palette, b)) {
         (ColorPalette.shadcn, Brightness.light) => _zincLight(accent),
         (ColorPalette.shadcn, Brightness.dark) => _zincDark(accent, amoled),
@@ -140,9 +140,10 @@ class AppTokens extends ThemeExtension<AppTokens> {
         (_, Brightness.dark) => dark(accent, amoled: amoled, brand: palette == ColorPalette.brand),
       };
 
-  static AppTokens _shared(BrandPalette p, Brightness b, Color accent, bool amoled) {
+  /// With [exact], a colour that is light enough for the night stays as it is.
+  static AppTokens _shared(BrandPalette p, Brightness b, Color accent, bool amoled, {bool exact = false}) {
     final night = b == Brightness.dark, mono = isMono(accent);
-    final a = mono ? (night ? white : black) : (night ? _night(accent) : accent);
+    final a = mono ? (night ? white : black) : (night && !(exact && accent.computeLuminance() > .3) ? _night(accent) : accent);
     return AppTokens(
       accent: a,
       accentDeep: mono ? (night ? const Color(0xFFA1A1AA) : const Color(0xFF3A3A3C)) : _darken(accent, onColor(a) == Colors.white ? .16 : .08),

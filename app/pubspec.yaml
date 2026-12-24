@@ -2,7 +2,7 @@ name: theme_studio_app
 description: "The Theme Studio app: try every theme and element, and see what is new."
 publish_to: none
 # The same version as the plugin; the number after + goes up with every release.
-version: 2.0.0+1
+version: 2.1.0+2
 
 environment:
   sdk: ^3.12.2

@@ -50,4 +50,13 @@ final sharedPalettes = <ColorPalette, ({BrandPalette light, BrandPalette dark})>
     light: _p(0xFFFFF7F0, 0xFFFFFFFF, 0xFFFDEADB, 0xFF33201A, 0xFF7E6358, 0xFFF3DCCB, dark: false),
     dark: _p(0xFF1B100F, 0xFF281917, 0xFF372420, 0xFFFFF1EA, 0xFFC4A598, 0xFF46302A, dark: true),
   ),
+  // Gold words only on black: by day the gold is the darker antique gold.
+  ColorPalette.blackGold: (
+    light: const BrandPalette(
+        bg: Color(0xFFF7F1E5), surface: Color(0xFFFFFCF6), surfaceAlt: Color(0xFFEFE7D6), ink: Color(0xFF0C0B0A), muted: Color(0xFF5F574B), line: Color(0xFFE0D6C2),
+        good: Color(0xFF2F6B3A), bad: Color(0xFFA8322A), info: Color(0xFF44607A), warning: Color(0xFF80601F)),
+    dark: const BrandPalette(
+        bg: Color(0xFF0C0B0A), surface: Color(0xFF191714), surfaceAlt: Color(0xFF23201C), ink: Color(0xFFF7F1E5), muted: Color(0xFFB8AE9E), line: Color(0xFF38332B),
+        good: Color(0xFF86B97F), bad: Color(0xFFE9806E), info: Color(0xFF9DB4D0), warning: Color(0xFFE9CB86)),
+  ),
 };
